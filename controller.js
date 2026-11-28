@@ -1,12 +1,10 @@
-"use strict";
-const { BaseControllerPlugin } = require("@clusterio/controller");
+import { GetInstancesRequest, UpdateInstancesEvent } from "./index.js";
 
-const {
-	GetInstancesRequest,
-	UpdateInstancesEvent,
-} = require("./info");
+class ControllerPlugin {
+	constructor(controller) {
+		this.controller = controller;
+	}
 
-class ControllerPlugin extends BaseControllerPlugin {
 	async init() {
 		this.instances = new Map();
 		if (this.controller.config.get("server_select.show_unknown_instances")) {
@@ -130,6 +128,10 @@ class ControllerPlugin extends BaseControllerPlugin {
 	}
 }
 
-module.exports = {
-	ControllerPlugin,
-};
+export default async function({ controller, plugin }) {
+	const serverSelect = new ControllerPlugin(controller);
+	await serverSelect.init();
+	controller.hooks.controllerConfigFieldChanged.attach(plugin.name, serverSelect.onControllerConfigFieldChanged.bind(serverSelect));
+	controller.hooks.instanceStatusChanged.attach(plugin.name, serverSelect.onInstanceStatusChanged.bind(serverSelect));
+	controller.hooks.instanceConfigFieldChanged.attach(plugin.name, serverSelect.onInstanceConfigFieldChanged.bind(serverSelect));
+}

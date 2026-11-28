@@ -1,12 +1,12 @@
 {
   "name": "@hornwitser/server_select",
-  "version": "2.0.1",
+  "version": "2.1.2",
   "description": "Clusterio plugin adding an in-game server select menu",
-  "main": "info.js",
+  "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "eslint \"*.js\"",
-    "prepare": "webpack-cli --env production"
+    "test": "npm pack --dry-run",
+    "prepare": "vite build"
   },
   "repository": {
     "type": "git",
@@ -24,15 +24,13 @@
   },
   "homepage": "https://github.com/Hornwitser/server_select#readme",
   "peerDependencies": {
-    "@clusterio/lib": "^2.0.0-alpha.19"
+    "@clusterio/lib": "^2.1.0"
   },
   "devDependencies": {
-    "@clusterio/lib": "^2.0.0-alpha.19",
-    "@clusterio/web_ui": "^2.0.0-alpha.19",
+    "@clusterio/lib": "^2.1.0",
+    "@clusterio/web_ui": "^2.1.0",
     "eslint": "^8.45.0",
-    "webpack": "^5.98.0",
-    "webpack-cli": "^5.1.4",
-    "webpack-merge": "^5.9.0"
+    "vite": "^8.4.0"
   },
   "publishConfig": {
     "access": "public"

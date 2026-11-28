@@ -1,6 +1,4 @@
-"use strict";
-
-const { plainJson } = require("@clusterio/lib");
+import { plainJson } from "@clusterio/lib";
 
 const instanceProperties = {
 	"id": { type: "integer" },
@@ -11,7 +9,7 @@ const instanceProperties = {
 	"public_address": { type: "string" },
 };
 
-class GetInstancesRequest {
+export class GetInstancesRequest {
 	static type = "request";
 	static src = "instance";
 	static dst = "controller";
@@ -27,7 +25,7 @@ class GetInstancesRequest {
 	});
 }
 
-class UpdateInstancesEvent {
+export class UpdateInstancesEvent {
 	static type = "event";
 	static src = "controller";
 	static dst = "instance";
@@ -63,12 +61,12 @@ class UpdateInstancesEvent {
 	}
 }
 
-const plugin = {
+export const plugin = {
 	name: "server_select",
 	title: "Server Select",
 	description: "In-game GUI for connecting to other server in the cluster.",
-	controllerEntrypoint: "controller",
-	instanceEntrypoint: "instance",
+	controllerEntrypoint: "controller.js",
+	instanceEntrypoint: "instance.js",
 	controllerConfigFields: {
 		"server_select.show_offline_instances": {
 			title: "Show Offline Instances",
@@ -89,9 +87,3 @@ const plugin = {
 		UpdateInstancesEvent,
 	],
 };
-
-module.exports = {
-	plugin,
-	GetInstancesRequest,
-	UpdateInstancesEvent,
-}
