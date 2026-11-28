@@ -1,14 +1,14 @@
-"use strict";
-const lib = require("@clusterio/lib");
-const { BaseInstancePlugin } = require("@clusterio/host");
-
-const {
-	GetInstancesRequest,
-	UpdateInstancesEvent,
-} = require("./info");
+import { escapeString } from "@clusterio/lib";
+import { GetInstancesRequest, UpdateInstancesEvent } from "./index.js";
 
 
-class InstancePlugin extends BaseInstancePlugin {
+class InstancePlugin {
+	constructor(instance, logger, pluginName) {
+		this.instance = instance;
+		this.logger = logger;
+		this.pluginName = pluginName;
+	}
+
 	async init() {
 		if (!this.instance.config.get("factorio.enable_save_patching")) {
 			throw new Error("server_select plugin requires save patching.");
@@ -24,7 +24,7 @@ class InstancePlugin extends BaseInstancePlugin {
 		while (this.pendingCommands.length) {
 			let task = this.pendingCommands.shift();
 			try {
-				let result = await this.sendRcon(task.command, task.expectEmpty);
+				let result = await this.instance.sendRcon(task.command, task.expectEmpty, this.pluginName);
 				task.resolve(result);
 			} catch (err) {
 				task.reject(err);
@@ -45,7 +45,7 @@ class InstancePlugin extends BaseInstancePlugin {
 
 	async updateList() {
 		let instances = await this.instance.sendTo("controller", new GetInstancesRequest());
-		let instancesJson = lib.escapeString(JSON.stringify(instances));
+		let instancesJson = escapeString(JSON.stringify(instances));
 		await this.serialRcon(`/sc server_select.update_instances("${instancesJson}", true)`, true);
 	}
 
@@ -63,11 +63,14 @@ class InstancePlugin extends BaseInstancePlugin {
 		if (this.instance.status !== "running") {
 			return;
 		}
-		let instancesJson = lib.escapeString(JSON.stringify(event.instances));
+		let instancesJson = escapeString(JSON.stringify(event.instances));
 		await this.serialRcon(`/sc server_select.update_instances("${instancesJson}", ${event.full})`, true);
 	}
 }
 
-module.exports = {
-	InstancePlugin,
-};
+export default async function({ instance, logger, plugin }) {
+	const serverSelect = new InstancePlugin(instance, logger, plugin.name);
+	await serverSelect.init();
+	instance.hooks.controllerConnectionEvent.attach(plugin.name, serverSelect.onControllerConnectionEvent.bind(serverSelect));
+	instance.hooks.start.attach(plugin.name, serverSelect.onStart.bind(serverSelect));
+}
